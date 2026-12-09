@@ -28,7 +28,10 @@ os.environ["PERMITIR_SQLITE_FALLBACK"] = "false"
 os.environ["PERMITIR_REGISTRO_ADMIN"] = "false"
 os.environ.setdefault("CHATBOT_ENGINE", "local")
 
-from app import seed
+try:
+    from app import seed
+except Exception:
+    raise RuntimeError("No se pudo conectar o inicializar la aplicación de prueba.") from None
 
 _hashear_original = seed.hashear_password
 
@@ -41,7 +44,7 @@ seed.hashear_password = _hashear_demo_privada
 
 try:
     from app.main import app
-except RuntimeError:
+except Exception:
     raise RuntimeError("No se pudo iniciar la aplicación; revisa la conexión y las variables en Render.") from None
 
 # La demo no envía correos: se cierran los dos registros públicos.
