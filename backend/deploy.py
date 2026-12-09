@@ -43,3 +43,13 @@ try:
     from app.main import app
 except RuntimeError:
     raise RuntimeError("No se pudo iniciar la aplicación; revisa la conexión y las variables en Render.") from None
+
+# La demo no envía correos: se cierran los dos registros públicos.
+from starlette.responses import JSONResponse
+
+
+@app.middleware("http")
+async def _cerrar_registros_demo(request, call_next):
+    if request.method == "POST" and request.url.path.rstrip("/") in ("/register", "/register/admin"):
+        return JSONResponse({"detail": "El registro está desactivado en esta demo."}, status_code=403)
+    return await call_next(request)
