@@ -1,0 +1,49 @@
+# Demo separada de Main: servicios Free, sin datos reales.
+services:
+  - type: web
+    name: multiadmin-demo-api
+    runtime: python
+    plan: free
+    region: virginia
+    branch: deploy
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn deploy:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEMO_ADMIN_PASSWORD
+        generateValue: true
+      - key: DEMO_CONSEJO_PASSWORD
+        generateValue: true
+      - key: DEMO_RESIDENTE_PASSWORD
+        generateValue: true
+      - key: PERMITIR_REGISTRO_ADMIN
+        value: 'false'
+      - key: CHATBOT_ENGINE
+        value: local
+      - key: ALLOWED_ORIGINS
+        sync: false
+  - type: web
+    name: multiadmin-demo-web
+    runtime: static
+    branch: deploy
+    rootDir: frontend
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.0
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
