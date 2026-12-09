@@ -1,5 +1,11 @@
 # Demo separada de Main: servicios Free, sin datos reales.
 services:
+  - type: keyvalue
+    name: multiadmin-demo-cache
+    plan: free
+    region: virginia
+    ipAllowList: []
+    maxmemoryPolicy: noeviction
   - type: web
     name: multiadmin-demo-api
     runtime: python
@@ -16,7 +22,10 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: REDIS_URL
-        sync: false
+        fromService:
+          type: keyvalue
+          name: multiadmin-demo-cache
+          property: connectionString
       - key: SECRET_KEY
         generateValue: true
       - key: DEMO_ADMIN_PASSWORD
